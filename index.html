@@ -637,7 +637,7 @@ const closePanel=()=>{const was=panel.classList.contains('on');panel.classList.r
 const prog=()=>{const p=$('prog');if(mode!==1){p.style.display='none';return}p.style.display='flex';const n=HS.filter(h=>h.m===1&&seen.has(h.k)).length,tot=HS.filter(h=>h.m===1).length;$('progt').textContent=`Изучено ${n} из ${tot}`;$('progi').style.setProperty('--p',n/tot*100+'%')};
 const setMode=i=>{const prev=mode;mode=Math.max(0,Math.min(5,i));closePanel();
  document.querySelectorAll('#chap button').forEach(b=>{const c=+b.dataset.c;b.setAttribute('aria-current',c===mode||(c===2&&mode>=2&&mode<=4))});
- $('sub').style.display=mode>=2&&mode<=4?'flex':'none';{const cb=document.querySelector('#chap button[aria-current="true"]');if(cb&&W<=900)cb.scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'})}document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-current',+b.dataset.m===mode));
+ $('sub').style.display=mode>=2&&mode<=4?'flex':'none';{const cb=document.querySelector('#chap button[aria-current="true"]');if(cb&&W<=900){const ch=$('chap');ch.scrollTo({left:cb.offsetLeft-(ch.clientWidth-cb.offsetWidth)/2,behavior:RM?'auto':'smooth'})}}document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-current',+b.dataset.m===mode));
  HS.forEach(h=>{h.el.setAttribute('aria-pressed','false');h.el.classList.toggle('seen',seen.has(h.k))});
  if(mode===3&&prev!==3){grow=0;growAnim={t:0}}else if(mode>=4)grow=1;
  setHead(mode);prog();const L=LIGHT[mode];exp.style.setProperty('--a',L.a);exp.style.setProperty('--b',L.b);
@@ -671,7 +671,8 @@ canvas.addEventListener('pointermove',e=>{if(e.buttons||!started){tip.style.disp
 canvas.addEventListener('pointerleave',()=>tip.style.display='none');
 
 const setOff=()=>{if(W>900)camera.setViewOffset(W,Hh,W*0.09,0,W,Hh);else camera.setViewOffset(W,Hh,0,Hh*(panel.classList.contains('on')?0.3:-0.14),W,Hh);camera.updateProjectionMatrix()};
-let W=1,Hh=1,lastK=0;const ro=new ResizeObserver(()=>{W=exp.clientWidth;Hh=exp.clientHeight;{const k=W/Hh<1.25?1:0;if(started&&k!==lastK&&!fly)setTimeout(()=>flyTo(cutOn?cutCam():CH[mode].cam,0.8),0);lastK=k}renderer.setSize(W,Hh,false);camera.aspect=W/Hh;setOff()});ro.observe(exp);
+let W=1,Hh=1,lastK=0;exp.addEventListener('scroll',()=>{if(exp.scrollTop||exp.scrollLeft){exp.scrollTop=0;exp.scrollLeft=0}});
+const ro=new ResizeObserver(()=>{W=exp.clientWidth;Hh=exp.clientHeight;{const k=W/Hh<1.25?1:0;if(started&&k!==lastK&&!fly)setTimeout(()=>flyTo(cutOn?cutCam():CH[mode].cam,0.8),0);lastK=k}renderer.setSize(W,Hh,false);camera.aspect=W/Hh;setOff()});ro.observe(exp);
 
 /* кадр */
 const clock=new THREE.Clock(),v3=new THREE.Vector3(),cA=new THREE.Color(),cB=new THREE.Color();
