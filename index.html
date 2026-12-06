@@ -123,7 +123,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 .intro .t1 p{font-size:16.5px;color:#cfccc1;margin:0 auto 26px;max-width:44ch}
 .intro .go{border:0;background:#EDEAE0;color:#1F2A22;border-radius:26px;padding:13px 26px;font-size:15px}
 .intro .skip{display:block;margin:14px auto 0;border:0;background:none;color:#b9b6ab;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.word{position:absolute;inset:0;z-index:15;display:grid;place-items:center;pointer-events:none}
+.word{position:absolute;inset:0;z-index:15;display:grid;place-items:center;pointer-events:none;visibility:hidden}.word.on{visibility:visible}.hs.nolab .t{display:none}
 .word b{font:800 clamp(80px,16vw,240px)/1 "Fira Sans Extra Condensed",sans-serif;letter-spacing:.06em;color:#F7F5EF;text-shadow:0 6px 40px rgba(29,33,28,.25)}
 .word b span{display:inline-block;opacity:0;transform:translateY(40px)}
 .word.on b span{animation:lt 2.6s cubic-bezier(.2,.7,.1,1) forwards}
@@ -690,6 +690,7 @@ const frame=()=>{const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
  if(scene.userData.blink)scene.userData.blink.emissiveIntensity=0.4+1.4*(Math.sin(t*3)>0.6?1:0);
  renderer.render(scene,camera);
  HS.forEach(h=>{if(started&&h.m===mode&&!cutOn)place(h.el,h.pos(),'flex',-17);else h.el.style.display='none'});
+ {const vis=[];HS.forEach(h=>{if(h.el.style.display==='flex'){v3.copy(h.pos()).project(camera);const x=(v3.x*.5+.5)*W,y=(-v3.y*.5+.5)*Hh;const hit=vis.some(o=>Math.abs(o[1]-y)<36&&x>o[0]-40&&x<o[0]+190);h.el.classList.toggle('nolab',hit&&h.k!==focus);if(!hit)vis.push([x,y])}})}
  if(started&&mode===1&&!cutOn&&W>600&&(!focus||focus==='air'||focus==='gas'))place(WINDL,new THREE.Vector3(CEN[0]+420,170,CEN[1]-260),'block');else WINDL.style.display='none';
  const cl=cutOn&&started&&cutV>0.7;let mi=-1,mw=0;if(cl)for(let i=0;i<NX;i++)if(Math.abs(X0+i*DX-CEN[0]-40)<300&&secRow.wt[i]>mw){mw=secRow.wt[i];mi=i}
  SLBL.forEach(l=>{if(cl){const x=CEN[0]-280,i=Math.round((x-X0)/DX);place(l.el,new THREE.Vector3(x,secRow.y[i]-l.dep*E,cutZ+2),'block')}else l.el.style.display='none'});
